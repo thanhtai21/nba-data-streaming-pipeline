@@ -1,0 +1,198 @@
+
+
+services:
+  # Redpanda - Kafka-compatible streaming platform
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v23.3.1
+    container_name: redpanda
+    command:
+      - redpanda
+      - start
+      - --smp
+      - '1'
+      - --reserve-memory
+      - 0M
+      - --overprovisioned
+      - --node-id
+      - '0'
+      - --kafka-addr
+      - PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
+      - --advertise-kafka-addr
+      - PLAINTEXT://redpanda:29092,OUTSIDE://localhost:9092
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+      - "9644:9644"
+    networks:
+      - nba-network
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep 'Healthy:.*true' || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+
+  # Redpanda Console - Web UI for Kafka
+  redpanda-console:
+    image: docker.redpanda.com/redpandadata/console:v2.4.3
+    container_name: redpanda-console
+    depends_on:
+      - redpanda
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_BROKERS: redpanda:29092
+    networks:
+      - nba-network
+
+  # Reddit Data Collector - Producer
+  reddit-collector:
+    build:
+      context: ./reddit_collector
+      dockerfile: Dockerfile
+    container_name: reddit-collector
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=redpanda:29092
+      - REDDIT_CLIENT_ID=${REDDIT_CLIENT_ID}
+      - REDDIT_CLIENT_SECRET=${REDDIT_CLIENT_SECRET}
+      - REDDIT_USER_AGENT=${REDDIT_USER_AGENT}
+    networks:
+      - nba-network
+    volumes:
+      - ./reddit_collector:/app
+    restart: unless-stopped
+
+  # Spark Master
+  spark-master:
+    build:
+      context: ./spark_processor
+      dockerfile: Dockerfile
+    container_name: spark-master
+    hostname: spark-master
+    ports:
+      - "8081:8080"
+      - "7077:7077"
+    networks:
+      - nba-network
+    volumes:
+      - ./storage:/storage
+      - ./spark_processor:/app
+    command: >
+      bash -c "/opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+      --host spark-master
+      --port 7077
+      --webui-port 8080"
+
+  # Spark Worker
+  spark-worker:
+    build:
+      context: ./spark_processor
+      dockerfile: Dockerfile
+    container_name: spark-worker
+    depends_on:
+      - spark-master
+      - redpanda
+    networks:
+      - nba-network
+    volumes:
+      - ./storage:/storage
+      - ./spark_processor:/app
+    command: >
+      bash -c "sleep 10 && /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker
+      spark://spark-master:7077
+      --cores 2
+      --memory 2g"
+
+  # Spark Job Submitter
+  spark-submit:
+    build:
+      context: ./spark_processor
+      dockerfile: Dockerfile
+    container_name: spark-submit
+    depends_on:
+      - spark-master
+      - spark-worker
+      - redpanda
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=redpanda:29092
+      - SPARK_HOME=/opt/spark
+    networks:
+      - nba-network
+    volumes:
+      - ./storage:/storage
+      - ./spark_processor:/app
+    command: >
+      bash -c "sleep 30 && /opt/spark/bin/spark-submit
+      --master spark://spark-master:7077
+      --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0
+      --conf spark.jars.ivy=/opt/spark/.ivy2
+      --driver-memory 1g
+      --executor-memory 2g
+      /app/streaming_processor.py"
+    restart: unless-stopped
+
+  # ML Predictor - Viral Trend Predictions
+  ml-predictor:
+    build:
+      context: ./spark_processor
+      dockerfile: Dockerfile
+    container_name: ml-predictor
+    depends_on:
+      - spark-master
+      - spark-worker
+    environment:
+      - STORAGE_PATH=/storage
+    networks:
+      - nba-network
+    volumes:
+      - ./storage:/storage
+      - ./spark_processor:/app
+    command: >
+      bash -c "sleep 60 && python3 /app/ml_predictor.py"
+    restart: unless-stopped
+
+  # Backend API - FastAPI
+  backend-api:
+    build:
+      context: ./backend_api
+      dockerfile: Dockerfile
+    container_name: backend-api
+    ports:
+      - "8000:8000"
+    environment:
+      - STORAGE_PATH=/storage
+    networks:
+      - nba-network
+    volumes:
+      - ./storage:/storage
+      - ./backend_api:/app
+    restart: unless-stopped
+
+  # Frontend - React Dashboard
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+    networks:
+      - nba-network
+    depends_on:
+      - backend-api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+networks:
+  nba-network:
+    driver: bridge
+
+volumes:
+  redpanda-data:

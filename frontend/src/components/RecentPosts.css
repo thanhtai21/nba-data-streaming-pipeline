@@ -1,0 +1,241 @@
+.recent-posts-card {
+  max-height: none;
+}
+
+.post-count-badge {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.sentiment-filter {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.sentiment-filter .filter-btn {
+  flex: 1;
+  min-width: 100px;
+  padding: 0.75rem 1rem;
+  border: 2px solid rgba(0, 0, 0, 0.1);
+  background: white;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  color: #666;
+}
+
+.sentiment-filter .filter-btn.active {
+  border-color: transparent;
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.sentiment-filter .filter-btn.positive.active {
+  background: linear-gradient(135deg, #4caf50 0%, #81c784 100%);
+}
+
+.sentiment-filter .filter-btn.neutral.active {
+  background: linear-gradient(135deg, #ff9800 0%, #ffb74d 100%);
+}
+
+.sentiment-filter .filter-btn.negative.active {
+  background: linear-gradient(135deg, #f44336 0%, #e57373 100%);
+}
+
+.sentiment-filter .filter-btn:not(.active) {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.sentiment-filter .filter-btn:hover:not(.active) {
+  background: rgba(102, 126, 234, 0.05);
+  border-color: #667eea;
+}
+
+.posts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-height: 600px;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+.posts-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.posts-list::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+}
+
+.posts-list::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 10px;
+}
+
+.post-item {
+  background: rgba(0, 0, 0, 0.02);
+  padding: 1.25rem;
+  border-radius: 12px;
+  border-left: 4px solid transparent;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.post-item:hover {
+  background: rgba(102, 126, 234, 0.05);
+  border-left-color: #667eea;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+  gap: 1rem;
+}
+
+.post-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.post-author {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #666;
+}
+
+.post-time {
+  font-size: 0.75rem;
+  color: #999;
+}
+
+.sentiment-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  white-space: nowrap;
+}
+
+.post-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 1rem 0;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.post-stats {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.stat-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.stat-icon {
+  font-size: 1rem;
+}
+
+.stat-value {
+  font-weight: 700;
+  color: #333;
+}
+
+.engagement-bar {
+  height: 4px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.engagement-fill {
+  height: 100%;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+  transition: width 0.8s ease;
+}
+
+.load-more-btn {
+  width: 100%;
+  padding: 1rem;
+  margin-top: 1rem;
+  border: 2px dashed rgba(102, 126, 234, 0.3);
+  background: rgba(102, 126, 234, 0.05);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #667eea;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.load-more-btn:hover {
+  background: rgba(102, 126, 234, 0.1);
+  border-color: #667eea;
+  border-style: solid;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sentiment-filter {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .sentiment-filter .filter-btn {
+    min-width: auto;
+  }
+  
+  .post-header {
+    flex-direction: column;
+  }
+  
+  .post-stats {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .post-item {
+    padding: 1rem;
+  }
+  
+  .post-title {
+    font-size: 0.9rem;
+  }
+  
+  .sentiment-filter .filter-btn {
+    font-size: 0.75rem;
+    padding: 0.6rem 0.8rem;
+  }
+}

@@ -1,0 +1,186 @@
+.sentiment-chart-card {
+  min-height: 600px;
+}
+
+.chart-type-toggle {
+  display: flex;
+  gap: 0.5rem;
+  background: rgba(0, 0, 0, 0.05);
+  padding: 0.25rem;
+  border-radius: 10px;
+}
+
+.toggle-btn {
+  padding: 0.5rem 1rem;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  color: #666;
+}
+
+.toggle-btn.active {
+  background: white;
+  color: #667eea;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.toggle-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.sentiment-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.sentiment-stat {
+  background: rgba(0, 0, 0, 0.02);
+  padding: 1rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.3s;
+}
+
+.sentiment-stat:hover {
+  background: rgba(0, 0, 0, 0.05);
+  transform: translateX(5px);
+}
+
+.sentiment-stat .stat-icon {
+  font-size: 2rem;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.sentiment-stat.positive .stat-icon {
+  background: linear-gradient(135deg, #4caf50 0%, #81c784 100%);
+}
+
+.sentiment-stat.neutral .stat-icon {
+  background: linear-gradient(135deg, #ff9800 0%, #ffb74d 100%);
+}
+
+.sentiment-stat.negative .stat-icon {
+  background: linear-gradient(135deg, #f44336 0%, #e57373 100%);
+}
+
+.sentiment-stat .stat-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sentiment-stat .stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 0.25rem;
+}
+
+.sentiment-stat.positive .stat-value {
+  color: #4caf50;
+}
+
+.sentiment-stat.neutral .stat-value {
+  color: #ff9800;
+}
+
+.sentiment-stat.negative .stat-value {
+  color: #f44336;
+}
+
+.sentiment-stat .stat-label {
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.sentiment-stat .stat-bar {
+  flex: 2;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.stat-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 1s ease;
+}
+
+.stat-bar-fill.positive {
+  background: linear-gradient(90deg, #4caf50 0%, #81c784 100%);
+  box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+}
+
+.stat-bar-fill.neutral {
+  background: linear-gradient(90deg, #ff9800 0%, #ffb74d 100%);
+  box-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+}
+
+.stat-bar-fill.negative {
+  background: linear-gradient(90deg, #f44336 0%, #e57373 100%);
+  box-shadow: 0 0 10px rgba(244, 67, 54, 0.5);
+}
+
+.chart-container {
+  margin-top: 2rem;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.02);
+  border-radius: 12px;
+}
+
+.custom-tooltip {
+  background: rgba(255, 255, 255, 0.98);
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.tooltip-time {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #333;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  padding-bottom: 0.5rem;
+}
+
+.custom-tooltip p {
+  margin: 0.25rem 0;
+  font-size: 0.875rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .chart-type-toggle {
+    flex-direction: column;
+  }
+  
+  .toggle-btn {
+    width: 100%;
+  }
+  
+  .sentiment-stat {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .sentiment-stat .stat-bar {
+    width: 100%;
+    flex: none;
+  }
+}
